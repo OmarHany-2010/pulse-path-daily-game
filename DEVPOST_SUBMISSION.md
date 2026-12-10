@@ -1,52 +1,38 @@
-# Devpost submission — PULSE PATH
+# Devpost submission — CLUE DROP
 
 ## Project name
 
-PULSE PATH — The Daily Grid
+CLUE DROP — A Daily Word Game
 
 ## Tagline
 
-One grid. One hidden route. One new signal every day.
+Three clues. One word. Three chances.
 
 ## Short description
 
-PULSE PATH is an original daily number-route puzzle. Each day, players get a fresh 5×5 grid and a five-step sequence of number changes. They must move tile to tile, following the exact changes, to find the one valid route from START to EXIT. A round takes only a few minutes, but the daily reset, streak, best time, and shareable result make it easy to come back tomorrow.
-
-## Inspiration
-
-We wanted to build a daily game that feels simple within seconds but still rewards careful thinking. PULSE PATH combines two familiar ideas—number patterns and pathfinding—into one compact challenge. The twist is that knowing the next number is not enough: players must also find where that number sits on the grid, without revisiting a tile.
+CLUE DROP is a tiny daily word game. Everyone gets the same secret word each day. Read the first clue, pick the matching word from four choices, and reveal another clue when you miss. You have three chances to solve it. It takes less than a minute to play, and a new word arrives every day.
 
 ## How to play
 
-1. Open the live project link.
-2. Begin on the mint START tile.
-3. Read the five changes in Today's Pulse.
-4. Move one tile up, down, left, or right. Each next tile must match the next change exactly.
-5. Reach the orange EXIT tile on move five.
-6. Undo, rewind, or reset while solving. Once complete, share your time and misses.
+1. Open the live project: https://pulse-path-daily-game.vercel.app
+2. Read the clue shown on screen.
+3. Choose one of the four possible words.
+4. If your choice is incorrect, the next clue appears automatically.
+5. Solve the word within three chances and share your result.
 
-## What makes it daily
+## What makes it different
 
-The puzzle is generated deterministically from the UTC date. Everyone receives the same board for a given day, and the generator checks that the board has exactly one valid route. The countdown signals the next reset at 00:00 UTC; if the page stays open across midnight, it refreshes to the new challenge.
+CLUE DROP makes daily word play approachable: no keyboard, spelling rules, long instructions, or complicated mechanics. The challenge is to connect clues and recognize a word before all three chances are used. Players earn more points when they solve with fewer clues.
+
+## Daily loop
+
+The puzzle is selected from a curated word deck using the UTC date, so all players get the same daily answer. The word refreshes at midnight UTC. A local streak and points record encourages players to return.
 
 ## Built with
 
-- HTML
-- CSS
-- Vanilla JavaScript
-- Browser localStorage
+HTML, CSS, vanilla JavaScript, and browser local storage. No backend or paid services are needed.
 
-No framework, backend, external API, account, or installation is required.
+## Links
 
-## Try it
-
-- **Live demo:** [Add your deployed Cloudflare Pages or Vercel URL]
-- **Source code:** [Add your public GitHub repository URL]
-- **Screenshots:** add the supplied desktop and mobile preview images to the Devpost gallery.
-
-## Notes for judges
-
-- Best tested in a desktop browser, but the layout is responsive on mobile.
-- Use the visible rules beside the grid; the first round needs no account or tutorial.
-- Stats are stored locally in the current browser and are not synced across devices.
-- The daily boundary is 00:00 UTC.
+- **Live demo:** https://pulse-path-daily-game.vercel.app
+- **Source code:** https://github.com/OmarHany-2010/pulse-path-daily-game
