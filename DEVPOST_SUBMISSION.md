@@ -42,7 +42,7 @@ No framework, backend, external API, account, or installation is required.
 
 - **Live demo:** [Add your deployed Cloudflare Pages or Vercel URL]
 - **Source code:** [Add your public GitHub repository URL]
-- **Screenshots:** included in the project repository under `screenshots/`
+- **Screenshots:** add the supplied desktop and mobile preview images to the Devpost gallery.
 
 ## Notes for judges
 
