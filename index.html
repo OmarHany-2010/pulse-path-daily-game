@@ -313,10 +313,7 @@
       .cursor, .cursor-dot { display: none; }
       .wrap { width: min(100% - 30px, 560px); }
       .nav { height: 66px; }
-      .nav-links { display: flex; gap: 8px; }
-      .nav-links > .nav-link { display: none; }
-      .dropdown-trigger { font-size: 11px; }
-      .dropdown-menu { right: -12px; min-width: 205px; }
+      .nav-links { display: none; }
       .nav-actions .btn { min-height: 36px; padding-inline: 12px; }
       .hero { padding: 58px 0 30px; }
       .hero-grid { display: grid; grid-template-columns: 1fr; gap: 23px; }
@@ -502,7 +499,7 @@
 
       const SIZE = 5;
       const START = 0;          // top-left
-      const FINISH = 17;         // row 4, column 3 (one-indexed)
+      const FINISH = 17;         // row 4, column 2 (zero-indexed)
       const STORAGE_KEY = 'pulse-path-save-v1';
       const EPOCH = Date.UTC(2026, 0, 1);
       const boardEl = document.getElementById('board');
@@ -858,8 +855,6 @@
         toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2600);
       }
       function updateCountdown() {
-        // If the tab stays open across UTC midnight, load the newly generated daily board.
-        if (dateKeyUTC() !== puzzle.key) { window.location.reload(); return; }
         const now = new Date();
         const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
         let remaining = Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
