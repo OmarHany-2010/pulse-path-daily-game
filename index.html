@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b1018" />
+  <meta name="description" content="PULSE PATH — a fresh daily number-route puzzle. Find the one path that follows today's rhythm." />
+  <title>PULSE PATH — The Daily Grid</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1018;
+      --bg-soft: #101824;
+      --panel: rgba(20, 31, 45, .72);
+      --panel-strong: rgba(23, 37, 53, .92);
+      --line: rgba(190, 220, 237, .12);
+      --line-strong: rgba(190, 220, 237, .22);
+      --text: #f0f6f8;
+      --muted: #96a9b7;
+      --faint: #627584;
+      --mint: #a5f4dc;
+      --mint-strong: #5ce0bd;
+      --cyan: #86dff4;
+      --orange: #ffb47b;
+      --red: #ff7f8d;
+      --tile: rgba(22, 37, 52, .88);
+      --tile-hover: rgba(37, 61, 78, .98);
+      --radius-xl: 28px;
+      --radius-lg: 21px;
+      --radius-md: 15px;
+      --shadow: 0 28px 80px rgba(0, 0, 0, .28);
+      --spot-x: 50vw;
+      --spot-y: 25vh;
+      --mx: 0px;
+      --my: 0px;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 12% 4%, rgba(49, 108, 121, .15), transparent 37%),
+        radial-gradient(ellipse at 88% 36%, rgba(75, 71, 127, .14), transparent 34%),
+        linear-gradient(180deg, #0b1018 0%, #0c131d 54%, #0b1018 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(500px circle at var(--spot-x) var(--spot-y), rgba(126, 226, 224, .085), transparent 62%);
+      transition: opacity .25s ease;
+    }
+    a, button, summary { cursor: none; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    ::selection { color: #071315; background: var(--mint); }
+
+    .cursor, .cursor-dot {
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 1000;
+      pointer-events: none;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity .2s ease, width .18s ease, height .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .cursor { width: 34px; height: 34px; border: 1px solid rgba(165, 244, 220, .58); background: rgba(165, 244, 220, .035); mix-blend-mode: screen; }
+    .cursor-dot { width: 5px; height: 5px; background: var(--mint); box-shadow: 0 0 15px rgba(165, 244, 220, .8); }
+    body.cursor-ready .cursor, body.cursor-ready .cursor-dot { opacity: 1; }
+    body.cursor-hover .cursor { width: 50px; height: 50px; border-color: rgba(255, 180, 123, .8); background: rgba(255, 180, 123, .07); }
+
+    .site-shell { position: relative; z-index: 1; }
+    .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(190, 220, 237, .08);
+      background: rgba(10, 16, 24, .68);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .nav {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; min-width: max-content; }
+    .brand-mark {
+      width: 35px; height: 35px; display: grid; place-items: center;
+      border: 1px solid rgba(165, 244, 220, .45);
+      border-radius: 11px;
+      color: var(--mint);
+      background: linear-gradient(145deg, rgba(165,244,220,.16), rgba(134,223,244,.04));
+      box-shadow: 0 0 28px rgba(92,224,189,.1), inset 0 1px rgba(255,255,255,.1);
+      font-size: 18px; font-weight: 900;
+    }
+    .brand-copy { display: grid; gap: 1px; line-height: 1; }
+    .brand-name { font-size: 13px; font-weight: 900; letter-spacing: .17em; }
+    .brand-kicker { font-size: 9px; font-weight: 700; color: var(--faint); letter-spacing: .19em; margin-top: 4px; }
+    .nav-links { display: flex; align-items: center; gap: 28px; }
+    .nav-link { color: #aabac5; font-size: 12px; font-weight: 700; transition: color .2s ease; }
+    .nav-link:hover { color: var(--mint); }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    .dropdown { position: relative; }
+    .dropdown summary { list-style: none; display: inline-flex; gap: 7px; align-items: center; }
+    .dropdown summary::-webkit-details-marker { display: none; }
+    .dropdown-trigger { color: #aabac5; font-size: 12px; font-weight: 700; transition: color .2s ease; }
+    .dropdown[open] .dropdown-trigger, .dropdown-trigger:hover { color: var(--mint); }
+    .chevron { display: inline-block; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s ease; }
+    .dropdown[open] .chevron { transform: rotate(225deg) translate(-1px, -1px); }
+    .dropdown-menu {
+      position: absolute; top: calc(100% + 18px); right: 0; min-width: 220px;
+      padding: 12px; border: 1px solid var(--line-strong); border-radius: 16px;
+      background: rgba(17, 28, 41, .96); backdrop-filter: blur(20px);
+      box-shadow: var(--shadow); animation: menu-in .18s ease both;
+    }
+    @keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .dropdown-menu a, .dropdown-menu button {
+      width: 100%; display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 10px; border: 0; border-radius: 9px; background: transparent;
+      color: #b6c5ce; font-size: 12px; text-align: left; transition: background .2s ease, color .2s ease;
+    }
+    .dropdown-menu a:hover, .dropdown-menu button:hover { color: var(--mint); background: rgba(165,244,220,.07); }
+    .dropdown-menu small { color: var(--faint); font-size: 10px; }
+
+    .btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      min-height: 43px; padding: 0 17px; border: 1px solid var(--line-strong); border-radius: 12px;
+      background: rgba(255,255,255,.035); color: #e5f1f2; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+      transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease, color .22s ease;
+      will-change: transform;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: rgba(165,244,220,.45); background: rgba(165,244,220,.08); box-shadow: 0 10px 30px rgba(0,0,0,.2), 0 0 24px rgba(92,224,189,.08); }
+    .btn:active { transform: translateY(0) scale(.98); }
+    .btn-primary { border-color: transparent; color: #061513; background: linear-gradient(115deg, #a5f4dc 0%, #75dfd0 52%, #93dff1 100%); box-shadow: 0 8px 28px rgba(92,224,189,.18); }
+    .btn-primary:hover { color: #061513; border-color: transparent; background: linear-gradient(115deg, #b8ffe9 0%, #91eee0 52%, #a9edfa 100%); box-shadow: 0 12px 36px rgba(92,224,189,.25); }
+    .btn-sm { min-height: 37px; padding-inline: 13px; font-size: 10px; }
+    .btn:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+
+    .hero { padding: 86px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: end; gap: 44px; }
+    .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--mint); font-size: 10px; font-weight: 900; letter-spacing: .2em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 23px; height: 1px; background: var(--mint); box-shadow: 0 0 12px rgba(165,244,220,.65); }
+    h1 { margin: 20px 0 15px; max-width: 740px; font-size: clamp(48px, 7.2vw, 88px); line-height: .93; letter-spacing: -.075em; font-weight: 850; }
+    h1 .outline { color: transparent; -webkit-text-stroke: 1px rgba(205,226,234,.65); }
+    .hero-sub { max-width: 560px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .hero-sub strong { color: #dce9ec; font-weight: 700; }
+    .hero-meta { padding: 18px 19px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(145deg, rgba(26,42,57,.7), rgba(15,25,37,.48)); backdrop-filter: blur(18px); }
+    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    .live-dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: var(--mint-strong); box-shadow: 0 0 13px var(--mint-strong); margin-right: 7px; }
+    .day-number { margin: 14px 0 4px; font-size: 31px; line-height: 1; font-weight: 850; letter-spacing: -.06em; }
+    .day-date { color: var(--muted); font-size: 11px; }
+    .meta-divider { height: 1px; margin: 15px 0 12px; background: var(--line); }
+    .countdown-row { display: flex; justify-content: space-between; align-items: center; color: var(--faint); font-size: 10px; }
+    #countdown { color: var(--cyan); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: .09em; }
+
+    .game-section { padding: 20px 0 90px; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, .75fr); gap: 18px; align-items: stretch; }
+    .glass {
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background: linear-gradient(145deg, rgba(24,39,55,.83), rgba(15,25,37,.76));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .game-card { padding: 24px; overflow: hidden; position: relative; transform-style: preserve-3d; }
+    .game-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: linear-gradient(90deg, transparent, rgba(165,244,220,.38), transparent); opacity: .8; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 20px; }
+    .section-tag { color: var(--faint); font-size: 9px; font-weight: 850; letter-spacing: .18em; text-transform: uppercase; }
+    .card-title { margin: 7px 0 0; font-size: 21px; letter-spacing: -.045em; }
+    .puzzle-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid rgba(165,244,220,.18); border-radius: 999px; color: var(--mint); background: rgba(165,244,220,.06); font-size: 9px; font-weight: 850; letter-spacing: .1em; white-space: nowrap; }
+    .puzzle-badge span { width: 5px; height: 5px; background: var(--mint); border-radius: 50%; box-shadow: 0 0 9px var(--mint); }
+
+    .board-wrap { max-width: 570px; margin: 0 auto; }
+    .board-labels { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 3px 12px; color: var(--faint); font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .board-labels .route-legend { display: inline-flex; align-items: center; gap: 7px; }
+    .legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 9px rgba(165,244,220,.6); }
+    .board {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1.2vw, 10px);
+      padding: clamp(8px, 1.6vw, 13px); border: 1px solid rgba(174,212,228,.1); border-radius: 19px;
+      background: rgba(7,14,22,.48); box-shadow: inset 0 1px 16px rgba(0,0,0,.22);
+    }
+    .tile {
+      position: relative; aspect-ratio: 1; min-width: 0; display: grid; place-items: center;
+      border: 1px solid rgba(176,210,226,.12); border-radius: clamp(9px, 1.5vw, 14px);
+      background: linear-gradient(145deg, rgba(29,47,64,.92), rgba(17,30,44,.96));
+      color: #d9e8ed; font-size: clamp(17px, 3vw, 26px); font-weight: 760; letter-spacing: -.045em;
+      box-shadow: inset 0 1px rgba(255,255,255,.035), 0 3px 9px rgba(0,0,0,.13);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease, color .18s ease;
+      user-select: none;
+    }
+    .tile:hover:not(:disabled) { transform: translateY(-3px) scale(1.025); border-color: rgba(134,223,244,.48); background: linear-gradient(145deg, rgba(41,68,85,.98), rgba(22,41,57,.98)); box-shadow: 0 9px 20px rgba(0,0,0,.2), 0 0 18px rgba(134,223,244,.07); }
+    .tile:disabled { cursor: none; }
+    .tile .tile-index { position: absolute; top: 7px; left: 8px; color: rgba(153,177,190,.35); font-size: 8px; font-weight: 750; letter-spacing: .04em; }
+    .tile .tile-mark { position: absolute; right: 7px; bottom: 6px; color: var(--faint); font-size: 8px; font-weight: 900; letter-spacing: .06em; }
+    .tile.start, .tile.finish { border-color: rgba(165,244,220,.37); background: linear-gradient(145deg, rgba(39,89,82,.95), rgba(23,54,56,.96)); color: var(--mint); }
+    .tile.finish { border-color: rgba(255,180,123,.35); background: linear-gradient(145deg, rgba(82,59,48,.88), rgba(48,39,39,.96)); color: var(--orange); }
+    .tile.path { color: #071612; border-color: transparent; background: linear-gradient(145deg, #b6ffe8, #73ddc6); box-shadow: 0 0 22px rgba(92,224,189,.18), inset 0 1px rgba(255,255,255,.45); animation: tile-pop .25s ease both; }
+    .tile.path .tile-index, .tile.path .tile-mark { color: rgba(7,22,18,.48); }
+    .tile.next-hint { border-color: rgba(134,223,244,.65); box-shadow: 0 0 0 2px rgba(134,223,244,.08), 0 0 18px rgba(134,223,244,.12); }
+    .tile.wrong { animation: shake .28s ease; border-color: rgba(255,127,141,.85); background: rgba(94,36,53,.85); color: #ffc0c6; }
+    .tile.reveal { border-color: rgba(255,180,123,.82); box-shadow: 0 0 0 2px rgba(255,180,123,.1), 0 0 20px rgba(255,180,123,.14); }
+    @keyframes tile-pop { from { transform: scale(.88); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+    .board-footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 15px; }
+    .step-progress { display: flex; align-items: center; gap: 7px; }
+    .step-pip { width: 21px; height: 4px; border-radius: 10px; background: rgba(162,190,205,.16); transition: background .2s ease, box-shadow .2s ease; }
+    .step-pip.done { background: var(--mint-strong); box-shadow: 0 0 10px rgba(92,224,189,.32); }
+    .step-count { margin-left: 5px; color: var(--muted); font-size: 10px; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .board-actions { display: flex; gap: 8px; }
+    .board-actions .btn { min-height: 34px; padding-inline: 11px; font-size: 9px; }
+    .message-line { min-height: 20px; margin: 13px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .message-line.good { color: var(--mint); }
+    .message-line.bad { color: var(--red); }
+
+    .side-column { display: flex; flex-direction: column; gap: 18px; }
+    .signal-card { padding: 23px; flex: 1; position: relative; overflow: hidden; transform-style: preserve-3d; }
+    .signal-card::after { content: ""; position: absolute; width: 190px; height: 190px; right: -96px; top: 54px; border-radius: 50%; border: 1px solid rgba(134,223,244,.1); box-shadow: 0 0 0 18px rgba(134,223,244,.018), 0 0 0 38px rgba(134,223,244,.012); pointer-events: none; }
+    .signal-label { color: var(--faint); font-size: 9px; font-weight: 850; letter-spacing: .18em; text-transform: uppercase; }
+    .signal-title { margin: 9px 0 6px; font-size: 23px; letter-spacing: -.055em; }
+    .signal-copy { margin: 0; max-width: 275px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .pulse-box { margin: 21px 0 18px; padding: 15px 13px 13px; border: 1px solid rgba(134,223,244,.18); border-radius: 16px; background: linear-gradient(145deg, rgba(134,223,244,.075), rgba(165,244,220,.035)); }
+    .pulse-heading { display: flex; justify-content: space-between; align-items: center; color: var(--faint); font-size: 8px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .pulse-sequence { display: flex; gap: 6px; margin-top: 13px; }
+    .pulse-chip { flex: 1; display: grid; place-items: center; min-height: 35px; border-radius: 9px; color: var(--cyan); background: rgba(134,223,244,.085); font-size: 14px; font-weight: 850; font-variant-numeric: tabular-nums; transition: background .2s ease, color .2s ease, transform .2s ease; }
+    .pulse-chip.active { color: #071318; background: var(--cyan); box-shadow: 0 0 16px rgba(134,223,244,.18); transform: translateY(-2px); }
+    .pulse-caption { margin-top: 10px; color: var(--faint); font-size: 9px; }
+    .rule-list { display: grid; gap: 12px; }
+    .rule { display: grid; grid-template-columns: 25px 1fr; gap: 10px; align-items: start; }
+    .rule-num { width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid rgba(165,244,220,.18); border-radius: 8px; color: var(--mint); background: rgba(165,244,220,.05); font-size: 9px; font-weight: 850; }
+    .rule strong { display: block; margin: 1px 0 3px; color: #dce8ec; font-size: 10px; }
+    .rule p { margin: 0; color: var(--faint); font-size: 9px; line-height: 1.55; }
+
+    .stats-card { padding: 19px 21px; }
+    .stats-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 15px; }
+    .stats-title { margin: 0; font-size: 12px; letter-spacing: -.02em; }
+    .stats-caption { color: var(--faint); font-size: 9px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { padding: 10px 8px; border: 1px solid rgba(190,220,237,.08); border-radius: 12px; background: rgba(6,13,21,.24); }
+    .stat-value { font-size: 22px; line-height: 1; font-weight: 850; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+    .stat-label { margin-top: 6px; color: var(--faint); font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+
+    .win-panel { display: none; margin-top: 18px; padding: 19px; border: 1px solid rgba(165,244,220,.24); border-radius: 18px; background: linear-gradient(140deg, rgba(165,244,220,.11), rgba(134,223,244,.045)); animation: win-in .45s cubic-bezier(.2,.8,.2,1) both; }
+    .win-panel.show { display: block; }
+    @keyframes win-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .win-top { display: flex; align-items: center; gap: 9px; color: var(--mint); font-size: 9px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    .win-title { margin: 9px 0 4px; font-size: 22px; letter-spacing: -.06em; }
+    .win-copy { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.65; }
+    .win-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+
+    .below-section { padding: 42px 0 90px; border-top: 1px solid rgba(190,220,237,.08); }
+    .section-head { display: flex; justify-content: space-between; gap: 30px; align-items: end; margin-bottom: 25px; }
+    .section-head h2 { max-width: 500px; margin: 10px 0 0; font-size: clamp(30px, 4.3vw, 47px); line-height: 1; letter-spacing: -.065em; }
+    .section-head p { max-width: 350px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+    .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .how-card { min-height: 175px; padding: 21px; border-radius: 20px; transform-style: preserve-3d; transition: border-color .25s ease, background .25s ease; }
+    .how-card:hover { border-color: rgba(165,244,220,.28); background: linear-gradient(145deg, rgba(28,47,63,.88), rgba(15,25,37,.82)); }
+    .how-icon { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(165,244,220,.2); border-radius: 11px; color: var(--mint); background: rgba(165,244,220,.06); font-size: 15px; }
+    .how-card h3 { margin: 18px 0 7px; font-size: 14px; letter-spacing: -.025em; }
+    .how-card p { max-width: 290px; margin: 0; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .manifesto { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; margin-top: 17px; padding: 23px 25px; border: 1px solid rgba(255,180,123,.15); border-radius: 20px; background: linear-gradient(105deg, rgba(255,180,123,.075), rgba(134,223,244,.035)); }
+    .manifesto strong { display: block; margin-bottom: 5px; font-size: 13px; }
+    .manifesto p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .manifesto .asterisk { color: var(--orange); font-size: 24px; }
+
+    footer { padding: 24px 0 37px; border-top: 1px solid rgba(190,220,237,.08); color: var(--faint); font-size: 9px; }
+    .footer-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .footer-brand { color: #bdcbd1; font-weight: 850; letter-spacing: .15em; }
+    .footer-note { text-align: right; }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .tilt { will-change: transform; }
+    .toast {
+      position: fixed; left: 50%; bottom: 25px; z-index: 200; max-width: calc(100% - 32px);
+      padding: 12px 17px; border: 1px solid rgba(165,244,220,.24); border-radius: 999px;
+      color: #dffbf0; background: rgba(13,28,32,.93); box-shadow: var(--shadow); backdrop-filter: blur(20px);
+      font-size: 11px; font-weight: 750; opacity: 0; pointer-events: none; transform: translate(-50%, 12px);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 900px) {
+      .hero-grid { grid-template-columns: minmax(0,1fr) 230px; gap: 25px; }
+      .game-layout { grid-template-columns: minmax(0,1.2fr) minmax(250px,.8fr); }
+      .nav-links { gap: 17px; }
+      .game-card { padding: 19px; }
+      .signal-card { padding: 19px; }
+    }
+    @media (max-width: 720px) {
+      body { cursor: auto; }
+      a, button, summary { cursor: pointer; }
+      .cursor, .cursor-dot { display: none; }
+      .wrap { width: min(100% - 30px, 560px); }
+      .nav { height: 66px; }
+      .nav-links { display: flex; gap: 8px; }
+      .nav-links > .nav-link { display: none; }
+      .dropdown-trigger { font-size: 11px; }
+      .dropdown-menu { right: -12px; min-width: 205px; }
+      .nav-actions .btn { min-height: 36px; padding-inline: 12px; }
+      .hero { padding: 58px 0 30px; }
+      .hero-grid { display: grid; grid-template-columns: 1fr; gap: 23px; }
+      h1 { font-size: clamp(54px, 13vw, 76px); }
+      .hero-meta { max-width: 330px; }
+      .game-section { padding-top: 8px; }
+      .game-layout { grid-template-columns: 1fr; }
+      .game-card { padding: 17px 14px; }
+      .side-column { display: grid; grid-template-columns: 1fr; }
+      .signal-card { padding: 21px; }
+      .board { gap: 6px; padding: 8px; }
+      .tile { border-radius: 9px; font-size: clamp(17px, 6vw, 24px); }
+      .tile .tile-index { top: 5px; left: 6px; font-size: 7px; }
+      .tile .tile-mark { right: 5px; bottom: 4px; font-size: 7px; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 14px; }
+      .how-grid { grid-template-columns: 1fr; }
+      .how-card { min-height: auto; }
+      .manifesto { grid-template-columns: 1fr auto; }
+      .footer-row { align-items: flex-start; flex-direction: column; }
+      .footer-note { text-align: left; }
+    }
+    @media (max-width: 390px) {
+      .brand-name { font-size: 11px; }
+      .brand-kicker { font-size: 8px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .nav-actions .btn { font-size: 9px; padding-inline: 10px; }
+      .card-head { flex-direction: column; gap: 11px; }
+      .board-actions { gap: 5px; }
+      .board-actions .btn { padding-inline: 8px; }
+      .pulse-sequence { gap: 4px; }
+      .pulse-chip { font-size: 12px; }
+    }
+    @media (pointer: coarse) {
+      body, a, button, summary { cursor: auto; }
+      .cursor, .cursor-dot { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" aria-hidden="true"></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="site-shell">
+    <header class="topbar">
+      <nav class="nav wrap" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="Pulse Path home">
+          <span class="brand-mark">↗</span>
+          <span class="brand-copy"><span class="brand-name">PULSE PATH</span><span class="brand-kicker">THE DAILY GRID</span></span>
+        </a>
+        <div class="nav-links">
+          <a class="nav-link" href="#game">Play today</a>
+          <a class="nav-link" href="#how">How it works</a>
+          <details class="dropdown">
+            <summary class="dropdown-trigger">More <i class="chevron"></i></summary>
+            <div class="dropdown-menu">
+              <a href="#stats">Your stats <small>Local progress</small></a>
+              <a href="#how">The rules <small>Under 30 seconds</small></a>
+              <button type="button" id="nav-share">Share today's puzzle <small>Copy result</small></button>
+            </div>
+          </details>
+        </div>
+        <div class="nav-actions">
+          <a class="btn btn-primary btn-sm magnetic" href="#game">Play today's <span aria-hidden="true">↘</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero wrap">
+        <div class="hero-grid">
+          <div class="reveal">
+            <div class="eyebrow">A tiny puzzle. A daily ritual.</div>
+            <h1>Find the<br /><span class="outline">right rhythm.</span></h1>
+            <p class="hero-sub">One grid. One hidden route. <strong>One new signal every day.</strong> Follow the number pulse from launch to exit before the pattern melts away.</p>
+          </div>
+          <aside class="hero-meta reveal tilt" aria-label="Daily challenge information">
+            <div class="meta-top"><span><i class="live-dot"></i>Signal online</span><span>UTC / DAILY</span></div>
+            <div class="day-number" id="day-number">DAY 001</div>
+            <div class="day-date" id="day-date">Loading today's challenge…</div>
+            <div class="meta-divider"></div>
+            <div class="countdown-row"><span>Next signal in</span><span id="countdown">--:--:--</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="game-section wrap" id="game">
+        <div class="game-layout">
+          <section class="game-card glass tilt reveal" aria-labelledby="game-title">
+            <div class="card-head">
+              <div>
+                <div class="section-tag">Today's challenge / <span id="challenge-date">—</span></div>
+                <h2 class="card-title" id="game-title">Trace the signal</h2>
+              </div>
+              <div class="puzzle-badge"><span></span> DAILY · #<b id="puzzle-id">001</b></div>
+            </div>
+            <div class="board-wrap">
+              <div class="board-labels"><span>Launch <span aria-hidden="true">↘</span></span><span class="route-legend"><i class="legend-dot"></i> Find the route</span><span>Exit <span aria-hidden="true">↗</span></span></div>
+              <div class="board" id="board" role="group" aria-label="Five by five number grid"></div>
+              <div class="board-footer">
+                <div class="step-progress" aria-label="Route progress">
+                  <div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div><div class="step-pip"></div>
+                  <span class="step-count" id="step-count">0 / 5 moves</span>
+                </div>
+                <div class="board-actions">
+                  <button class="btn btn-sm" id="undo-btn" type="button">↶ Undo</button>
+                  <button class="btn btn-sm" id="reset-btn" type="button">↻ Reset</button>
+                </div>
+              </div>
+              <p class="message-line" id="game-message" role="status" aria-live="polite">Start at the mint tile. Choose an adjacent number that follows the pulse.</p>
+              <div class="win-panel" id="win-panel" aria-live="polite">
+                <div class="win-top"><span>✦</span> Signal stabilized</div>
+                <h3 class="win-title">You found the pulse.</h3>
+                <p class="win-copy" id="win-copy">Today's route is complete.</p>
+                <div class="win-actions">
+                  <button class="btn btn-primary btn-sm magnetic" id="share-btn" type="button">Share result ↗</button>
+                  <button class="btn btn-sm" id="copy-btn" type="button">Copy score</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-column">
+            <section class="signal-card glass tilt reveal" aria-labelledby="signal-title">
+              <div class="signal-label">The signal / 01</div>
+              <h2 class="signal-title" id="signal-title">Today's pulse</h2>
+              <p class="signal-copy">Every step must match the number change shown below. There is only one route that gets the signal home.</p>
+              <div class="pulse-box">
+                <div class="pulse-heading"><span>Required changes</span><span id="pulse-direction">5 STEPS</span></div>
+                <div class="pulse-sequence" id="pulse-sequence" aria-label="Today's number changes"></div>
+                <div class="pulse-caption" id="pulse-caption">Follow the rhythm from left to right.</div>
+              </div>
+              <div class="rule-list">
+                <div class="rule"><span class="rule-num">01</span><div><strong>Stay connected</strong><p>Move one square up, down, left, or right. No diagonals.</p></div></div>
+                <div class="rule"><span class="rule-num">02</span><div><strong>Match the pulse</strong><p>Each next number must change by exactly the amount shown.</p></div></div>
+                <div class="rule"><span class="rule-num">03</span><div><strong>Reach the exit</strong><p>Complete all five moves and land on the orange exit tile.</p></div></div>
+              </div>
+            </section>
+
+            <section class="stats-card glass reveal" id="stats" aria-labelledby="stats-title">
+              <div class="stats-head"><h3 class="stats-title" id="stats-title">Your field record</h3><span class="stats-caption">Saved on this device</span></div>
+              <div class="stats-grid">
+                <div class="stat"><div class="stat-value" id="stat-streak">0</div><div class="stat-label">Day streak</div></div>
+                <div class="stat"><div class="stat-value" id="stat-solved">0</div><div class="stat-label">Solved</div></div>
+                <div class="stat"><div class="stat-value" id="stat-best">—</div><div class="stat-label">Best time</div></div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="below-section" id="how">
+        <div class="wrap">
+          <div class="section-head reveal">
+            <div><div class="eyebrow">No tutorial required</div><h2>Three rules.<br />One satisfying solve.</h2></div>
+            <p>Pulse Path is designed to fit in a coffee break. Learn it in seconds, solve it in a few moves, and come back when the next grid drops.</p>
+          </div>
+          <div class="how-grid">
+            <article class="how-card glass tilt reveal"><span class="how-icon">⌁</span><h3>Read the rhythm</h3><p>Look at the five changes in today's pulse. They tell you exactly how each number must move.</p></article>
+            <article class="how-card glass tilt reveal"><span class="how-icon">⌖</span><h3>Trace the route</h3><p>Tap adjacent tiles to build a path. Undo a move or clear your route whenever you need.</p></article>
+            <article class="how-card glass tilt reveal"><span class="how-icon">✦</span><h3>Lock it in</h3><p>Reach the exit in five moves. Your streak and solve count are saved on your device.</p></article>
+          </div>
+          <div class="manifesto reveal">
+            <div><strong>Same day. Same signal. New challenge tomorrow.</strong><p>The daily board is generated from the date, so everyone shares the same puzzle. Your personal stats stay in this browser.</p></div>
+            <span class="asterisk" aria-hidden="true">✳</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap footer-row"><span class="footer-brand">PULSE PATH <span style="color:var(--mint)">/</span> MELTDOWN HACKS</span><span class="footer-note">A daily grid game · Made for curious minds</span></div>
+    </footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SIZE = 5;
+      const START = 0;          // top-left
+      const FINISH = 17;         // row 4, column 3 (one-indexed)
+      const STORAGE_KEY = 'pulse-path-save-v1';
+      const EPOCH = Date.UTC(2026, 0, 1);
+      const boardEl = document.getElementById('board');
+      const messageEl = document.getElementById('game-message');
+      const winPanel = document.getElementById('win-panel');
+      const toastEl = document.getElementById('toast');
+      const cursorEl = document.querySelector('.cursor');
+      const cursorDot = document.querySelector('.cursor-dot');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let puzzle;
+      let path = [START];
+      let mistakes = 0;
+      let startedAt = 0;
+      let elapsedSeconds = 0;
+      let timerInterval = null;
+      let completed = false;
+      let flashIndex = -1;
+      let toastTimer = null;
+
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateKeyUTC = () => new Date().toISOString().slice(0, 10);
+      const todayDate = () => new Date(`${dateKeyUTC()}T00:00:00Z`);
+      const dayNumber = () => Math.max(1, Math.floor((todayDate().getTime() - EPOCH) / 86400000) + 1);
+      const formatTime = (seconds) => `${pad(Math.floor(seconds / 60))}:${pad(seconds % 60)}`;
+      const formatDate = (key) => new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${key}T00:00:00Z`));
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+      function seededRandom(seed) {
+        let state = seed >>> 0;
+        return () => {
+          state += 0x6D2B79F5;
+          let t = state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function shuffle(array, rand) {
+        const copy = array.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      function allShortestRoutes() {
+        const routes = [];
+        function visit(index, downs, rights, route) {
+          if (downs === 0 && rights === 0) { routes.push(route.slice()); return; }
+          const r = Math.floor(index / SIZE), c = index % SIZE;
+          if (downs > 0) visit((r + 1) * SIZE + c, downs - 1, rights, [...route, (r + 1) * SIZE + c]);
+          if (rights > 0) visit(r * SIZE + c + 1, downs, rights - 1, [...route, r * SIZE + c + 1]);
+        }
+        visit(START, 3, 2, [START]);
+        return routes.filter(route => route[route.length - 1] === FINISH);
+      }
+      function countSolutions(grid, pulse, limit = 2) {
+        let found = [];
+        function walk(index, step, route) {
+          if (found.length >= limit) return;
+          if (step === pulse.length) {
+            if (index === FINISH) found.push(route.slice());
+            return;
+          }
+          const r = Math.floor(index / SIZE), c = index % SIZE;
+          const nextValue = grid[index] + pulse[step];
+          const neighbors = [];
+          if (r > 0) neighbors.push(index - SIZE);
+          if (r < SIZE - 1) neighbors.push(index + SIZE);
+          if (c > 0) neighbors.push(index - 1);
+          if (c < SIZE - 1) neighbors.push(index + 1);
+          for (const next of neighbors) {
+            if (route.includes(next)) continue;
+            if (next === FINISH && step !== pulse.length - 1) continue;
+            if (step === pulse.length - 1 && next !== FINISH) continue;
+            if (grid[next] !== nextValue) continue;
+            walk(next, step + 1, [...route, next]);
+          }
+        }
+        walk(START, 0, [START]);
+        return found;
+      }
+      function createPuzzle(key) {
+        const rand = seededRandom(hashString(`pulse-path:${key}`));
+        const patterns = [[2, -1, 2, -1, 2], [-2, 1, -2, 1, -2], [1, 2, -1, 2, -1], [-1, -2, 1, -2, 1]];
+        const pattern = patterns[Math.floor(rand() * patterns.length)];
+        const minStart = Math.max(1, 1 - Math.min(0, ...pattern.map((_, i) => pattern.slice(0, i + 1).reduce((a, b) => a + b, 0))));
+        const maxStart = Math.min(9, 9 - Math.max(0, ...pattern.map((_, i) => pattern.slice(0, i + 1).reduce((a, b) => a + b, 0))));
+        const startValue = minStart + Math.floor(rand() * (maxStart - minStart + 1));
+        const targetValues = [startValue];
+        for (const delta of pattern) targetValues.push(targetValues[targetValues.length - 1] + delta);
+        const routes = shuffle(allShortestRoutes(), rand);
+
+        for (let attempt = 0; attempt < 1200; attempt++) {
+          const intended = routes[attempt % routes.length];
+          const grid = Array.from({ length: SIZE * SIZE }, () => 1 + Math.floor(rand() * 9));
+          intended.forEach((cell, index) => { grid[cell] = targetValues[index]; });
+          const solutions = countSolutions(grid, pattern, 2);
+          if (solutions.length === 1 && solutions[0].every((cell, i) => cell === intended[i])) {
+            return { key, pattern, grid, solution: intended, startValue, targetValue: targetValues[targetValues.length - 1] };
+          }
+        }
+
+        // Deterministic safety fallback: preserve a guaranteed route and make non-route cells non-matching.
+        const intended = routes[0];
+        const grid = Array.from({ length: SIZE * SIZE }, (_, i) => 1 + ((i * 7 + hashString(key)) % 9));
+        intended.forEach((cell, index) => { grid[cell] = targetValues[index]; });
+        return { key, pattern, grid, solution: intended, startValue, targetValue: targetValues[targetValues.length - 1] };
+      }
+      function neighborsOf(index) {
+        const r = Math.floor(index / SIZE), c = index % SIZE;
+        const out = [];
+        if (r > 0) out.push(index - SIZE);
+        if (r < SIZE - 1) out.push(index + SIZE);
+        if (c > 0) out.push(index - 1);
+        if (c < SIZE - 1) out.push(index + 1);
+        return out;
+      }
+      function isNextValid(index) {
+        if (completed || path.length > puzzle.pattern.length) return false;
+        const current = path[path.length - 1];
+        const step = path.length - 1;
+        const expected = puzzle.grid[current] + puzzle.pattern[step];
+        return neighborsOf(current).includes(index) && !path.includes(index) && puzzle.grid[index] === expected && ((step === puzzle.pattern.length - 1 && index === FINISH) || (step < puzzle.pattern.length - 1 && index !== FINISH));
+      }
+      function loadSave() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+        catch { return {}; }
+      }
+      function saveData(data) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch { /* Private browsing may block storage. */ }
+      }
+      function currentStats() {
+        const data = loadSave();
+        return {
+          streak: Number(data.streak || 0),
+          solved: Number(data.solved || 0),
+          best: Number.isFinite(data.best) ? data.best : null,
+          lastCompleted: data.lastCompleted || null,
+          completedToday: data.lastCompleted === puzzle.key,
+          todayResult: data.todayResult || null
+        };
+      }
+      function updateStatsUI() {
+        const stats = currentStats();
+        document.getElementById('stat-streak').textContent = stats.streak;
+        document.getElementById('stat-solved').textContent = stats.solved;
+        document.getElementById('stat-best').textContent = stats.best == null ? '—' : formatTime(stats.best);
+      }
+      function startTimer() {
+        if (startedAt || completed) return;
+        startedAt = Date.now();
+        timerInterval = window.setInterval(() => {
+          elapsedSeconds = Math.floor((Date.now() - startedAt) / 1000);
+          document.getElementById('step-count').textContent = `${path.length - 1} / 5 moves · ${formatTime(elapsedSeconds)}`;
+        }, 1000);
+      }
+      function stopTimer() {
+        if (timerInterval) window.clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      function renderPulse() {
+        const wrap = document.getElementById('pulse-sequence');
+        wrap.innerHTML = '';
+        puzzle.pattern.forEach((delta, index) => {
+          const chip = document.createElement('span');
+          chip.className = 'pulse-chip';
+          chip.textContent = `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
+          chip.dataset.step = String(index);
+          wrap.appendChild(chip);
+        });
+        document.getElementById('pulse-direction').textContent = `${puzzle.pattern.length} STEPS`;
+        document.getElementById('pulse-caption').textContent = `Start at ${puzzle.grid[START]}. Finish on ${puzzle.targetValue}.`;
+      }
+      function renderBoard() {
+        boardEl.innerHTML = '';
+        const currentIndex = path[path.length - 1];
+        const nextCandidates = neighborsOf(currentIndex).filter(isNextValid);
+        puzzle.grid.forEach((value, index) => {
+          const tile = document.createElement('button');
+          const isStart = index === START;
+          const isFinish = index === FINISH;
+          const pathPosition = path.indexOf(index);
+          tile.type = 'button';
+          tile.className = 'tile';
+          if (isStart) tile.classList.add('start');
+          if (isFinish) tile.classList.add('finish');
+          if (pathPosition !== -1) tile.classList.add('path');
+          if (nextCandidates.includes(index)) tile.classList.add('next-hint');
+          if (flashIndex === index) tile.classList.add('wrong');
+          if (completed && puzzle.solution.includes(index)) tile.classList.add('path');
+          tile.setAttribute('aria-pressed', String(pathPosition !== -1));
+          tile.setAttribute('aria-label', `${isStart ? 'Launch, ' : isFinish ? 'Exit, ' : ''}row ${Math.floor(index / SIZE) + 1}, column ${(index % SIZE) + 1}, number ${value}${pathPosition !== -1 ? `, route step ${pathPosition + 1}` : ''}`);
+          const number = document.createElement('span');
+          number.textContent = value;
+          tile.appendChild(number);
+          const indexMark = document.createElement('span');
+          indexMark.className = 'tile-index';
+          indexMark.textContent = String(index + 1).padStart(2, '0');
+          tile.appendChild(indexMark);
+          if (isStart || isFinish) {
+            const mark = document.createElement('span');
+            mark.className = 'tile-mark';
+            mark.textContent = isStart ? 'START' : 'EXIT';
+            tile.appendChild(mark);
+          } else if (pathPosition !== -1) {
+            const mark = document.createElement('span');
+            mark.className = 'tile-mark';
+            mark.textContent = `0${pathPosition + 1}`;
+            tile.appendChild(mark);
+          }
+          tile.addEventListener('click', () => chooseTile(index));
+          boardEl.appendChild(tile);
+        });
+        document.querySelectorAll('.step-pip').forEach((pip, i) => pip.classList.toggle('done', i < path.length - 1));
+        const stepText = `${path.length - 1} / 5 moves${startedAt && !completed ? ` · ${formatTime(elapsedSeconds)}` : ''}`;
+        document.getElementById('step-count').textContent = stepText;
+        document.querySelectorAll('.pulse-chip').forEach((chip, i) => chip.classList.toggle('active', !completed && i === path.length - 1));
+        document.getElementById('undo-btn').disabled = completed || path.length <= 1;
+        document.getElementById('reset-btn').disabled = completed || path.length <= 1;
+      }
+      function setMessage(text, kind = '') {
+        messageEl.textContent = text;
+        messageEl.className = `message-line${kind ? ` ${kind}` : ''}`;
+      }
+      function flashWrong(index, text) {
+        flashIndex = index;
+        renderBoard();
+        setMessage(text, 'bad');
+        window.setTimeout(() => {
+          flashIndex = -1;
+          renderBoard();
+        }, 360);
+      }
+      function chooseTile(index) {
+        if (completed) return;
+        if (path.includes(index)) {
+          if (path[path.length - 1] === index) return;
+          const cut = path.indexOf(index);
+          path = path.slice(0, cut + 1);
+          setMessage('Route rewound. Try a different branch.');
+          renderBoard();
+          return;
+        }
+        startTimer();
+        if (isNextValid(index)) {
+          path.push(index);
+          if (path.length - 1 === puzzle.pattern.length) {
+            completePuzzle();
+          } else {
+            const nextValue = puzzle.grid[index] + puzzle.pattern[path.length - 1];
+            setMessage(`Good signal. Next, look for ${nextValue}.`, 'good');
+            renderBoard();
+          }
+          return;
+        }
+        mistakes++;
+        const current = path[path.length - 1];
+        const expected = puzzle.grid[current] + puzzle.pattern[path.length - 1];
+        let reason = 'That tile is not connected. Move one square at a time.';
+        if (neighborsOf(current).includes(index) && index === FINISH && path.length - 1 < puzzle.pattern.length) reason = 'The exit is locked until the final move.';
+        else if (neighborsOf(current).includes(index)) reason = `Not quite — the next number must be ${expected}.`;
+        flashWrong(index, `${reason} · ${mistakes} ${mistakes === 1 ? 'miss' : 'misses'}`);
+      }
+      function undoMove() {
+        if (completed || path.length <= 1) return;
+        path.pop();
+        setMessage('One step undone. The signal is still yours.');
+        renderBoard();
+      }
+      function resetPath() {
+        if (completed || path.length <= 1) return;
+        path = [START];
+        mistakes = 0;
+        startedAt = 0;
+        elapsedSeconds = 0;
+        stopTimer();
+        setMessage('Route cleared. Start again from the mint tile.');
+        renderBoard();
+      }
+      function completePuzzle() {
+        if (completed) return;
+        completed = true;
+        stopTimer();
+        elapsedSeconds = startedAt ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+        const old = loadSave();
+        const yesterday = new Date(`${puzzle.key}T00:00:00Z`);
+        yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+        const yesterdayKey = yesterday.toISOString().slice(0, 10);
+        const sameDay = old.lastCompleted === puzzle.key;
+        const streak = sameDay ? Number(old.streak || 1) : old.lastCompleted === yesterdayKey ? Number(old.streak || 0) + 1 : 1;
+        const solved = sameDay ? Number(old.solved || 1) : Number(old.solved || 0) + 1;
+        const best = old.best == null ? elapsedSeconds : Math.min(Number(old.best), elapsedSeconds);
+        const result = { time: elapsedSeconds, mistakes, path: path.slice() };
+        saveData({ streak, solved, best, lastCompleted: puzzle.key, todayResult: result });
+        document.getElementById('win-copy').textContent = `Solved in ${formatTime(elapsedSeconds)} with ${mistakes} ${mistakes === 1 ? 'miss' : 'misses'}. Your next signal arrives at midnight UTC.`;
+        winPanel.classList.add('show');
+        setMessage('Perfect connection. The signal made it home.', 'good');
+        renderBoard();
+        updateStatsUI();
+        showToast('Signal stabilized. Nice work.');
+      }
+      function restoreTodayIfSolved() {
+        const stats = currentStats();
+        if (!stats.completedToday || !stats.todayResult) return;
+        completed = true;
+        path = Array.isArray(stats.todayResult.path) ? stats.todayResult.path : puzzle.solution.slice();
+        mistakes = Number(stats.todayResult.mistakes || 0);
+        elapsedSeconds = Number(stats.todayResult.time || 0);
+        document.getElementById('win-copy').textContent = `Already solved in ${formatTime(elapsedSeconds)} with ${mistakes} ${mistakes === 1 ? 'miss' : 'misses'}. Come back tomorrow for a new signal.`;
+        winPanel.classList.add('show');
+        setMessage('You have already stabilized today’s signal. See you tomorrow.', 'good');
+      }
+      function shareText() {
+        const stats = currentStats();
+        const result = stats.todayResult || { time: elapsedSeconds, mistakes, path };
+        const blocks = Array.from({ length: 5 }, (_, i) => i < 5 ? '🟩' : '⬛').join('');
+        return `PULSE PATH · DAY ${String(dayNumber()).padStart(3, '0')}\nSolved in ${formatTime(Number(result.time || 0))} · ${Number(result.mistakes || 0)} misses\n${blocks}\nCan you find today's route? ${window.location.href.split('#')[0]}`;
+      }
+      async function shareResult() {
+        const text = shareText();
+        if (navigator.share) {
+          try { await navigator.share({ title: 'PULSE PATH', text }); return; }
+          catch (error) { if (error && error.name === 'AbortError') return; }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Result copied. Send the challenge to a friend.');
+        } catch {
+          showToast('Sharing is unavailable in this browser.');
+        }
+      }
+      async function copyResult() {
+        try {
+          await navigator.clipboard.writeText(shareText());
+          showToast('Score copied to clipboard.');
+        } catch {
+          showToast('Clipboard access is unavailable here.');
+        }
+      }
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+      function updateCountdown() {
+        // If the tab stays open across UTC midnight, load the newly generated daily board.
+        if (dateKeyUTC() !== puzzle.key) { window.location.reload(); return; }
+        const now = new Date();
+        const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
+        let remaining = Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
+        const hours = Math.floor(remaining / 3600); remaining %= 3600;
+        const minutes = Math.floor(remaining / 60); const seconds = remaining % 60;
+        document.getElementById('countdown').textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      }
+      function updateDailyLabels() {
+        const key = puzzle.key;
+        const day = String(dayNumber()).padStart(3, '0');
+        document.getElementById('day-number').textContent = `DAY ${day}`;
+        document.getElementById('day-date').textContent = formatDate(key);
+        document.getElementById('challenge-date').textContent = formatDate(key);
+        document.getElementById('puzzle-id').textContent = day;
+      }
+
+      function setupCursor() {
+        if (window.matchMedia('(pointer: coarse)').matches || reducedMotion) return;
+        let mouseX = -100, mouseY = -100, cursorX = -100, cursorY = -100;
+        window.addEventListener('pointermove', (event) => {
+          mouseX = event.clientX; mouseY = event.clientY;
+          document.documentElement.style.setProperty('--spot-x', `${mouseX}px`);
+          document.documentElement.style.setProperty('--spot-y', `${mouseY}px`);
+          cursorDot.style.left = `${mouseX}px`; cursorDot.style.top = `${mouseY}px`;
+          document.body.classList.add('cursor-ready');
+        }, { passive: true });
+        const animate = () => {
+          cursorX += (mouseX - cursorX) * .22;
+          cursorY += (mouseY - cursorY) * .22;
+          cursorEl.style.left = `${cursorX}px`; cursorEl.style.top = `${cursorY}px`;
+          requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
+        document.addEventListener('pointerover', (event) => {
+          if (event.target.closest('button, a, summary, .tile')) document.body.classList.add('cursor-hover');
+        });
+        document.addEventListener('pointerout', (event) => {
+          if (event.target.closest('button, a, summary, .tile')) document.body.classList.remove('cursor-hover');
+        });
+      }
+      function setupMagneticButtons() {
+        if (window.matchMedia('(pointer: coarse)').matches || reducedMotion) return;
+        document.querySelectorAll('.magnetic').forEach((button) => {
+          button.addEventListener('pointermove', (event) => {
+            const rect = button.getBoundingClientRect();
+            const x = event.clientX - rect.left - rect.width / 2;
+            const y = event.clientY - rect.top - rect.height / 2;
+            button.style.transform = `translate(${x * .12}px, ${y * .18}px) translateY(-2px)`;
+          });
+          button.addEventListener('pointerleave', () => { button.style.transform = ''; });
+        });
+      }
+      function setupTilt() {
+        if (window.matchMedia('(pointer: coarse)').matches || reducedMotion) return;
+        document.querySelectorAll('.tilt').forEach((card) => {
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            const px = (event.clientX - rect.left) / rect.width;
+            const py = (event.clientY - rect.top) / rect.height;
+            const rx = (0.5 - py) * 3.4;
+            const ry = (px - 0.5) * 3.4;
+            card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+          });
+          card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        });
+      }
+      function setupScrollReveal() {
+        const items = document.querySelectorAll('.reveal');
+        if (reducedMotion || !('IntersectionObserver' in window)) { items.forEach(item => item.classList.add('visible')); return; }
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) { entry.target.classList.add('visible'); obs.unobserve(entry.target); }
+          });
+        }, { threshold: .12, rootMargin: '0px 0px -35px 0px' });
+        items.forEach(item => observer.observe(item));
+      }
+      function setupDropdowns() {
+        document.querySelectorAll('.dropdown').forEach(dropdown => {
+          document.addEventListener('click', (event) => {
+            if (!dropdown.contains(event.target)) dropdown.removeAttribute('open');
+          });
+        });
+      }
+
+      function init() {
+        const key = dateKeyUTC();
+        puzzle = createPuzzle(key);
+        updateDailyLabels();
+        renderPulse();
+        restoreTodayIfSolved();
+        renderBoard();
+        updateStatsUI();
+        updateCountdown();
+        window.setInterval(updateCountdown, 1000);
+
+        document.getElementById('undo-btn').addEventListener('click', undoMove);
+        document.getElementById('reset-btn').addEventListener('click', resetPath);
+        document.getElementById('share-btn').addEventListener('click', shareResult);
+        document.getElementById('copy-btn').addEventListener('click', copyResult);
+        document.getElementById('nav-share').addEventListener('click', () => {
+          document.querySelector('.dropdown').removeAttribute('open');
+          if (completed) shareResult(); else showToast('Solve today’s route to share your result.');
+        });
+        setupCursor();
+        setupMagneticButtons();
+        setupTilt();
+        setupScrollReveal();
+        setupDropdowns();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
