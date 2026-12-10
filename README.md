@@ -79,10 +79,7 @@ This is a static site with no build step, package install, API key, or backend r
 pulse-path-daily-game/
 ├── index.html
 ├── README.md
-├── DEVPOST_SUBMISSION.md
-└── screenshots/
-    ├── desktop.png
-    └── mobile.png
+└── DEVPOST_SUBMISSION.md
 ```
 
 ## Privacy and scope
