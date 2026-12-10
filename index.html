@@ -17,6 +17,12 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;back
 .dropdown{position:relative}.dropdown summary{list-style:none;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700}.dropdown summary::-webkit-details-marker{display:none}.dropdown-menu{position:absolute;right:0;top:calc(100% + 12px);min-width:170px;padding:9px;border:1px solid var(--line);border-radius:13px;background:#1a2535;box-shadow:var(--shadow)}.dropdown-menu a{display:block;padding:9px;border-radius:8px;color:var(--muted);font-size:11px}.dropdown-menu a:hover{background:#ffffff0d;color:var(--lime)}
 .cursor,.cursor-dot{position:fixed;left:0;top:0;pointer-events:none;border-radius:50%;z-index:1000;transform:translate(-50%,-50%);opacity:0}.cursor{width:30px;height:30px;border:1px solid #c7f36b99;background:#c7f36b0c;transition:width .16s,height .16s,opacity .2s}.cursor-dot{width:5px;height:5px;background:var(--lime);box-shadow:0 0 10px var(--lime)}body.cursor-ready .cursor,body.cursor-ready .cursor-dot{opacity:1}body.cursor-hover .cursor{width:44px;height:44px}
 .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}.reveal.visible{opacity:1;transform:none}@keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+
+.mode-tabs{display:flex;gap:8px;margin:-8px 0 23px;padding:5px;border:1px solid var(--line);border-radius:13px;background:#090e1661}
+.mode-tab{flex:1;min-height:39px;padding:8px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;font-weight:850;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.mode-tab:hover{color:var(--text);transform:translateY(-1px)}
+.mode-tab.active{background:#c7f36b17;border-color:#c7f36b44;color:var(--lime)}
+.result-actions button[hidden]{display:none!important}
 @media(max-width:650px){.wrap{width:min(100% - 28px,680px)}.nav{height:62px}.nav-links{gap:12px}.nav-links>a{display:none}.hero{padding:45px 0 22px}.hero p{font-size:13px}.game{padding:19px;border-radius:21px}.clue-card{padding:18px;min-height:128px}.answers{grid-template-columns:1fr}.answer{min-height:48px}.how-grid{grid-template-columns:1fr;gap:14px}.how-step{display:grid;grid-template-columns:76px 1fr;gap:8px}.stats{gap:6px}.stat{padding:11px 5px}.stat strong{font-size:19px}}
 @media(pointer:coarse){.cursor,.cursor-dot{display:none}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
 </style>
@@ -33,13 +39,22 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;back
 <section class="hero wrap reveal"><div class="eyebrow">A new word every day</div><h1>Three clues.<br><span>One word.</span></h1><p>Read the clue, pick the hidden word, and see how quickly you can solve today's puzzle.</p><div class="daily-meta"><span class="live-dot"></span><span id="date-label">TODAY'S PUZZLE</span><span>·</span><span id="day-label">DAY 001</span></div></section>
 <section class="game-wrap wrap" id="game">
 <div class="game reveal" id="game-card">
-<div class="game-top"><span class="today-label">Today's word</span><span class="puzzle-num" id="puzzle-num">PUZZLE 001</span></div>
+<div class="game-top"><span class="today-label" id="game-mode-title">Today's word</span><span class="puzzle-num" id="puzzle-num">DAILY 001</span></div>
+<div class="mode-tabs" role="group" aria-label="Choose game mode">
+<button class="mode-tab active" id="daily-mode-btn" type="button" aria-pressed="true">Daily challenge</button>
+<button class="mode-tab" id="practice-mode-btn" type="button" aria-pressed="false">Unlimited practice</button>
+</div>
 <h2 class="section-title">Can you guess it?</h2><p class="section-sub">You have <strong>3 chances</strong>. Each wrong answer reveals another clue.</p>
 <div class="clue-card" aria-live="polite"><span class="clue-index" id="clue-index">CLUE 1 OF 3</span><p class="clue-text" id="clue-text">Loading today's clue…</p><span class="clue-note">Choose one answer below.</span></div>
 <div class="progress" aria-label="Clue progress"><span id="bar-1" class="active"></span><span id="bar-2"></span><span id="bar-3"></span></div>
 <div class="answers-label"><span>Pick the hidden word</span><span id="chances-label">3 chances left</span></div><div class="answers" id="answers"></div>
 <p class="message" id="message" role="status" aria-live="polite">Choose the word that matches the clue.</p>
-<section class="result" id="result" aria-live="polite"><h3 id="result-title">You got it!</h3><p id="result-copy"></p><div class="result-actions"><button class="btn primary" id="share-btn" type="button">Share result</button><button class="btn" id="copy-btn" type="button">Copy result</button></div></section>
+<section class="result" id="result" aria-live="polite"><h3 id="result-title">You got it!</h3><p id="result-copy"></p><div class="result-actions">
+<button class="btn primary" id="share-btn" type="button">Share result</button>
+<button class="btn" id="copy-btn" type="button">Copy result</button>
+<button class="btn" id="next-practice-btn" type="button" hidden>Try unlimited practice</button>
+<button class="btn" id="back-daily-btn" type="button" hidden>Back to daily</button>
+</div></section>
 <section class="stats" id="stats" aria-label="Your game statistics"><div class="stat"><strong id="stat-streak">0</strong><span>Day streak</span></div><div class="stat"><strong id="stat-played">0</strong><span>Solved</span></div><div class="stat"><strong id="stat-score">0</strong><span>Total points</span></div></section>
 </div></section>
 <section class="how wrap" id="how"><div class="how-box reveal"><h2>How to play</h2><div class="how-grid"><div class="how-step"><strong>1. Read</strong><p>Start with the first clue.</p></div><div class="how-step"><strong>2. Guess</strong><p>Choose one of the four words.</p></div><div class="how-step"><strong>3. Solve</strong><p>Wrong guess? Get another clue. You have three chances.</p></div></div></div></section>
@@ -90,19 +105,103 @@ const puzzles=[
 ['CAMOUFLAGE',['I help something avoid being noticed.','Animals and soldiers may use me.','I help something blend into its surroundings.'],['MIMICRY','DISGUISE','REFLECTION']],
 ['GREENHOUSE',['I create a special environment.','Plants grow inside me.','I am a glass building that traps heat for growing plants.'],['WAREHOUSE','NURSERY','AQUARIUM']]
 ];
-const STORE='clue-drop-progress-v1',EPOCH=Date.UTC(2026,0,1),today=new Date().toISOString().slice(0,10),day=Math.max(1,Math.floor((Date.parse(today+'T00:00:00Z')-EPOCH)/86400000)+1),p=puzzles[(day-1)%puzzles.length];
-const $=id=>document.getElementById(id);let clue=0,finished=false,record={};try{record=JSON.parse(localStorage.getItem(STORE)||'{}')}catch{}
-const seed=day*7919;function shuffled(items){let a=items.slice(),n=seed;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const choices=shuffled([p[0]].concat(p[2]));
+const STORE='clue-drop-progress-v1',EPOCH=Date.UTC(2026,0,1),today=new Date().toISOString().slice(0,10),day=Math.max(1,Math.floor((Date.parse(today+'T00:00:00Z')-EPOCH)/86400000)+1),dailyIndex=(day-1)%puzzles.length,p=puzzles[dailyIndex];
+const $=id=>document.getElementById(id);
+let clue=0,finished=false,record={},activePuzzle=p,mode='daily',practiceRound=0,practicePool=[],lastResult=null;
+try{record=JSON.parse(localStorage.getItem(STORE)||'{}')}catch{}
+const seed=day*7919;
+function shuffled(items,initialSeed){let a=items.slice(),n=initialSeed===undefined?seed:initialSeed;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function randomShuffle(items){let a=items.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeChoices(puzzle,isDaily){return isDaily?shuffled([puzzle[0]].concat(puzzle[2]),seed+puzzles.indexOf(puzzle)*97):randomShuffle([puzzle[0]].concat(puzzle[2]))}
+let currentChoices=makeChoices(p,true);
 function stats(){$('stat-streak').textContent=record.streak||0;$('stat-played').textContent=record.played||0;$('stat-score').textContent=record.score||0}
-function renderClue(){$('clue-index').textContent='CLUE '+(clue+1)+' OF 3';$('clue-text').textContent=p[1][clue];$('bar-1').classList.toggle('active',clue>=0);$('bar-2').classList.toggle('active',clue>=1);$('bar-3').classList.toggle('active',clue>=2);$('chances-label').textContent=(3-clue)+' chance'+(clue===2?'':'s')+' left'}
-function shareText(){let r=record.today||{};return 'CLUE DROP · DAY '+String(day).padStart(3,'0')+'\n'+(r.win?'Solved':'Not solved')+' · '+(r.points||0)+'/3 points\nCan you guess today’s word? '+location.href}
-function finish(win,used){finished=true;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);let points=win?4-used:0;if(record.lastDay!==today){let d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);let yesterday=d.toISOString().slice(0,10);record.streak=win?(record.lastDay===yesterday?(record.streak||0)+1:1):0;record.played=(record.played||0)+(win?1:0);record.score=(record.score||0)+points;record.lastDay=today;record.today={win:win,points:points,used:used,answer:p[0]};localStorage.setItem(STORE,JSON.stringify(record))}
-$('result-title').textContent=win?'You got it! 🎉':'The word was '+p[0];$('result-copy').textContent=win?'Solved with clue '+used+'. You earned '+points+' point'+(points===1?'':'s')+'. Come back tomorrow for a new word.':'Good try. Today’s answer was '+p[0]+'. A new word arrives tomorrow.';$('result').classList.add('show');$('message').textContent=win?'Excellent guess. See you tomorrow!':'Good try. Come back tomorrow for another word.';$('message').className='message '+(win?'good':'bad');$('chances-label').textContent='Puzzle complete';stats()}
-function choose(word,button){if(finished)return;if(word===p[0]){button.classList.add('correct');finish(true,clue+1);return}button.classList.add('wrong');button.disabled=true;if(clue<2){clue++;renderClue();$('message').textContent='Not quite — here is another clue.';$('message').className='message bad'}else finish(false,3)}
-function init(){$('date-label').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(today+'T00:00:00Z'));$('day-label').textContent='DAY '+String(day).padStart(3,'0');$('puzzle-num').textContent='PUZZLE '+String(day).padStart(3,'0');choices.forEach(word=>{let b=document.createElement('button');b.type='button';b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));$('answers').appendChild(b)});stats();if(record.lastDay===today&&record.today){finished=true;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);$('clue-index').textContent='TODAY’S PUZZLE';$('clue-text').textContent='You have already played today. Come back tomorrow!';$('result-title').textContent=record.today.win?'Already solved today!':'See you tomorrow!';$('result-copy').textContent='Today’s word was '+p[0]+'. A new word arrives tomorrow.';$('result').classList.add('show');$('message').textContent='Your daily puzzle is complete.';$('chances-label').textContent='Puzzle complete'}else renderClue()}
+function updateModeUI(){
+ const daily=mode==='daily';
+ $('game-mode-title').textContent=daily?"Today's word":'Practice round';
+ $('puzzle-num').textContent=daily?'DAILY '+String(day).padStart(3,'0'):'PRACTICE '+String(practiceRound).padStart(2,'0');
+ $('date-label').textContent=daily?new Intl.DateTimeFormat(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(today+'T00:00:00Z')):'UNLIMITED PRACTICE';
+ $('day-label').textContent=daily?'DAY '+String(day).padStart(3,'0'):'PLAY AS MUCH AS YOU LIKE';
+ $('daily-mode-btn').classList.toggle('active',daily);$('daily-mode-btn').setAttribute('aria-pressed',String(daily));
+ $('practice-mode-btn').classList.toggle('active',!daily);$('practice-mode-btn').setAttribute('aria-pressed',String(!daily));
+}
+function renderClue(){
+ $('clue-index').textContent='CLUE '+(clue+1)+' OF 3';$('clue-text').textContent=activePuzzle[1][clue];
+ $('bar-1').classList.toggle('active',clue>=0);$('bar-2').classList.toggle('active',clue>=1);$('bar-3').classList.toggle('active',clue>=2);
+ $('chances-label').textContent=(3-clue)+' chance'+(clue===2?'':'s')+' left';
+}
+function renderAnswers(){
+ $('answers').innerHTML='';
+ currentChoices.forEach(word=>{let b=document.createElement('button');b.type='button';b.className='answer';b.textContent=word;b.addEventListener('click',()=>choose(word,b));$('answers').appendChild(b)});
+}
+function resetRound(puzzle,nextMode){
+ activePuzzle=puzzle;mode=nextMode;clue=0;finished=false;lastResult=null;
+ $('result').classList.remove('show');$('message').className='message';$('message').textContent='Choose the word that matches the clue.';
+ $('next-practice-btn').hidden=true;$('back-daily-btn').hidden=true;
+ currentChoices=makeChoices(activePuzzle,mode==='daily');renderAnswers();renderClue();updateModeUI();stats();
+}
+function showDailyComplete(){
+ resetRound(p,'daily');finished=true;
+ document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+ $('clue-index').textContent='DAILY CHALLENGE COMPLETE';$('clue-text').textContent='You already played today. Come back tomorrow for a new word.';
+ $('message').textContent='Your daily challenge is finished. You can still play unlimited practice rounds!';$('message').className='message good';
+ $('chances-label').textContent='Completed for today';
+ $('result-title').textContent=record.today&&record.today.win?'Already solved today!':'See you tomorrow!';
+ $('result-copy').textContent='Today’s word was '+p[0]+'. Play as many practice rounds as you like while you wait.';
+ $('result').classList.add('show');$('next-practice-btn').hidden=false;$('next-practice-btn').textContent='Start unlimited practice';
+}
+function startDaily(){
+ if(record.lastDay===today&&record.today){showDailyComplete();return}
+ resetRound(p,'daily');
+}
+function nextPractice(){
+ if(!practicePool.length||practiceRound>=practicePool.length){
+  practicePool=randomShuffle(puzzles.map((_,i)=>i).filter(i=>i!==dailyIndex));practiceRound=0;
+ }
+ const index=practicePool[practiceRound++];
+ resetRound(puzzles[index],'practice');
+}
+function shareText(){
+ const r=mode==='daily'?(record.today||lastResult||{}):(lastResult||{});
+ const label=mode==='daily'?'DAILY':'PRACTICE';
+ return 'CLUE DROP · '+label+'\n'+(r.win?'Solved':'Not solved')+' · '+(r.points||0)+'/3 points\nCan you guess the word? '+location.href;
+}
+function finish(win,used){
+ finished=true;document.querySelectorAll('.answer').forEach(b=>b.disabled=true);
+ const points=win?4-used:0;
+ lastResult={win:win,points:points,used:used,answer:activePuzzle[0]};
+ if(mode==='daily'){
+  if(record.lastDay!==today){
+   let d=new Date(today+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);let yesterday=d.toISOString().slice(0,10);
+   record.streak=win?(record.lastDay===yesterday?(record.streak||0)+1:1):0;
+   record.played=(record.played||0)+(win?1:0);record.score=(record.score||0)+points;record.lastDay=today;
+   record.today={win:win,points:points,used:used,answer:activePuzzle[0]};localStorage.setItem(STORE,JSON.stringify(record));
+  }
+  $('result-title').textContent=win?'You got it! 🎉':'The word was '+activePuzzle[0];
+  $('result-copy').textContent=win?'Solved with clue '+used+'. You earned '+points+' point'+(points===1?'':'s')+'. Your daily streak is saved.':'Good try. Today’s answer was '+activePuzzle[0]+'. Try unlimited practice while you wait for tomorrow.';
+  $('next-practice-btn').hidden=false;$('next-practice-btn').textContent='Try unlimited practice';$('back-daily-btn').hidden=true;
+ }else{
+  $('result-title').textContent=win?'Nice one! 🎉':'The word was '+activePuzzle[0];
+  $('result-copy').textContent=win?'Practice solved with clue '+used+'. You earned '+points+' practice points. Your daily streak and score are unchanged.':'Good try! That practice word was '+activePuzzle[0]+'. Try another one whenever you like.';
+  $('next-practice-btn').hidden=false;$('next-practice-btn').textContent='Next practice word';$('back-daily-btn').hidden=false;
+ }
+ $('result').classList.add('show');$('message').textContent=win?'Excellent guess!':'Good try — keep going.';$('message').className='message '+(win?'good':'bad');$('chances-label').textContent='Round complete';stats();
+}
+function choose(word,button){
+ if(finished)return;
+ if(word===activePuzzle[0]){button.classList.add('correct');finish(true,clue+1);return}
+ button.classList.add('wrong');button.disabled=true;
+ if(clue<2){clue++;renderClue();$('message').textContent='Not quite — here is another clue.';$('message').className='message bad'}
+ else finish(false,3);
+}
+function init(){stats();if(record.lastDay===today&&record.today)showDailyComplete();else startDaily()}
 async function share(){let t=shareText();try{if(navigator.share){await navigator.share({title:'CLUE DROP',text:t});return}await navigator.clipboard.writeText(t);$('message').textContent='Result copied — share it with a friend!'}catch{$('message').textContent='Sharing is unavailable in this browser.'}}
-init();$('share-btn').addEventListener('click',share);$('copy-btn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('message').textContent='Result copied!'}catch{$('message').textContent='Clipboard is unavailable.'}});
+init();
+$('daily-mode-btn').addEventListener('click',startDaily);
+$('practice-mode-btn').addEventListener('click',nextPractice);
+$('next-practice-btn').addEventListener('click',nextPractice);
+$('back-daily-btn').addEventListener('click',startDaily);
+$('share-btn').addEventListener('click',share);
+$('copy-btn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareText());$('message').textContent='Result copied!'}catch{$('message').textContent='Clipboard is unavailable.'}});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!reduced&&'IntersectionObserver'in window){let ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');ob.unobserve(e.target)}}),{threshold:.1});document.querySelectorAll('.reveal').forEach(el=>ob.observe(el))}else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
 if(!reduced&&!matchMedia('(pointer:coarse)').matches){let x=0,y=0,cx=0,cy=0,ring=document.querySelector('.cursor'),dot=document.querySelector('.cursor-dot');window.addEventListener('pointermove',e=>{x=e.clientX;y=e.clientY;document.documentElement.style.setProperty('--spot-x',x+'px');document.documentElement.style.setProperty('--spot-y',y+'px');dot.style.left=x+'px';dot.style.top=y+'px';document.body.classList.add('cursor-ready')},{passive:true});(function tick(){cx+=(x-cx)*.22;cy+=(y-cy)*.22;ring.style.left=cx+'px';ring.style.top=cy+'px';requestAnimationFrame(tick)})();document.addEventListener('pointerover',e=>{if(e.target.closest('button,a,summary'))document.body.classList.add('cursor-hover')});document.addEventListener('pointerout',e=>{if(e.target.closest('button,a,summary'))document.body.classList.remove('cursor-hover')});document.querySelectorAll('.magnetic').forEach(b=>{b.addEventListener('pointermove',e=>{let r=b.getBoundingClientRect();b.style.transform='translate('+(e.clientX-r.left-r.width/2)*.1+'px,'+(e.clientY-r.top-r.height/2)*.1+'px)'});b.addEventListener('pointerleave',()=>b.style.transform='')});document.querySelectorAll('.game').forEach(card=>{card.addEventListener('pointermove',e=>{let r=card.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;card.style.transform='perspective(900px) rotateX('+((.5-py)*2)+'deg) rotateY('+((px-.5)*2)+'deg)'});card.addEventListener('pointerleave',()=>card.style.transform='')})}
 document.addEventListener('click',e=>document.querySelectorAll('.dropdown[open]').forEach(d=>{if(!d.contains(e.target))d.removeAttribute('open')}));
